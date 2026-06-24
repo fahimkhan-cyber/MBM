@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Your Milk by Mom Freedom Toolkit™</title>
+<meta name="description" content="A customer-only hub that helps you plan, protect, and use your breast milk with confidence." />
+<style>
+@font-face { font-family:"Thrift"; src:url("assets/fonts/Thrift-Regular.woff2") format("woff2"),url("assets/fonts/Thrift-Regular.woff") format("woff"); font-weight:400; font-style:normal; font-display:swap; }
+@font-face { font-family:"Thrift"; src:url("assets/fonts/Thrift-Italic.woff2") format("woff2"),url("assets/fonts/Thrift-Italic.woff") format("woff"); font-weight:400; font-style:italic; font-display:swap; }
+@font-face { font-family:"Gotham Medium"; src:url("assets/fonts/Gotham-Medium.ttf") format("truetype"); font-weight:400 600; font-style:normal; font-display:swap; }
+
+:root{
+  --coral:#f37d77; --coral-deep:#e8635c; --navy:#1c2f5b; --peach:#f9d6bd; --peach-soft:#fceadd;
+  --gold:#eac965; --green:#b5ca99; --gray:#e8e8e8; --cream:#fbf7f3; --ink:#2b3247; --white:#fff;
+  --title:italic 400 1em/1.05 "Thrift",Georgia,serif;
+  --body:400 1em/1.6 "Gotham Medium","Helvetica Neue",Arial,sans-serif;
+  --shadow-sm:0 2px 10px rgba(28,47,91,.06); --shadow-md:0 12px 34px rgba(28,47,91,.10); --shadow-lg:0 24px 60px rgba(28,47,91,.16);
+  --radius:22px; --radius-sm:16px; --maxw:760px;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+html,body{margin:0;padding:0;}
+body{font:var(--body);color:var(--ink);background:var(--cream);-webkit-font-smoothing:antialiased;}
+.app{max-width:var(--maxw);margin:0 auto;min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;}
+
+.topbar{position:sticky;top:0;z-index:30;display:flex;align-items:center;gap:12px;padding:14px 20px;background:rgba(251,247,243,.86);backdrop-filter:saturate(140%) blur(10px);border-bottom:1px solid rgba(28,47,91,.07);}
+.wordmark{display:flex;align-items:baseline;gap:5px;font:var(--title);font-size:26px;color:var(--coral);line-height:1;}
+.wordmark .by{font:var(--body);font-size:11px;font-style:normal;letter-spacing:1px;transform:translateY(-3px);color:var(--coral);}
+.drop{width:16px;height:22px;flex:none;margin-right:2px;transform:translateY(2px);}
+.topbar .toolkit-tag{margin-left:auto;font-size:10px;letter-spacing:1.4px;text-transform:uppercase;color:var(--navy);opacity:.55;}
+
+.stage{flex:1;padding:30px 20px 44px;}
+
+.hero{position:relative;border-radius:var(--radius);overflow:hidden;background:linear-gradient(160deg,#fbe2d3 0%,var(--coral) 92%);padding:34px 26px 30px;color:#fff;box-shadow:var(--shadow-md);margin-bottom:30px;}
+.hero .he{font-size:11px;letter-spacing:2px;text-transform:uppercase;opacity:.85;font-weight:600;margin:0 0 14px;}
+.hero h1{font:var(--title);font-size:clamp(34px,8.5vw,50px);margin:0 0 14px;line-height:1.02;color:#fff;max-width:16ch;text-shadow:0 2px 18px rgba(160,50,45,.18);}
+.hero p{font-size:16px;line-height:1.55;margin:0;max-width:36ch;opacity:.96;}
+.hero .drop-bg{position:absolute;right:-30px;bottom:-40px;width:200px;opacity:.16;}
+
+.sec-head{display:flex;align-items:baseline;justify-content:space-between;margin:0 4px 16px;}
+.sec-head h2{font:var(--title);font-size:26px;color:var(--navy);margin:0;}
+.sec-head .count{font-size:12px;letter-spacing:.5px;color:var(--coral);font-weight:600;}
+
+.modules{display:flex;flex-direction:column;gap:14px;}
+.module{position:relative;display:flex;align-items:center;gap:16px;background:#fff;border:2px solid transparent;border-radius:var(--radius-sm);padding:18px 18px;box-shadow:var(--shadow-sm);text-decoration:none;color:inherit;transition:transform .18s ease,box-shadow .2s ease,border-color .2s ease;}
+.module.ready{cursor:pointer;}
+.module.ready:hover{transform:translateY(-3px);box-shadow:var(--shadow-md);border-color:var(--coral);}
+.module .ic{flex:none;width:52px;height:52px;border-radius:14px;display:grid;place-items:center;background:var(--peach-soft);color:var(--coral);}
+.module .ic svg{width:26px;height:26px;}
+.module .body{flex:1;min-width:0;display:flex;flex-direction:column;}
+.module .body .mnum{font-size:11px;letter-spacing:1.2px;text-transform:uppercase;color:var(--navy);opacity:.45;font-weight:600;}
+.module .body .mname{font-weight:600;color:var(--navy);font-size:17px;line-height:1.2;margin:2px 0 3px;}
+.module .body .mdesc{font-size:13px;color:var(--ink);opacity:.65;line-height:1.4;}
+.module .go{flex:none;color:var(--coral);font-size:22px;transition:transform .2s ease;}
+.module.ready:hover .go{transform:translateX(4px);}
+.module .soon{flex:none;font-size:10.5px;letter-spacing:.8px;text-transform:uppercase;color:var(--navy);opacity:.5;background:var(--gray);padding:6px 11px;border-radius:99px;font-weight:600;}
+.module.ready .ic{background:var(--coral);color:#fff;}
+.module.locked{opacity:.92;}
+.module.locked .mname{color:var(--navy);opacity:.7;}
+
+.ready-pill{position:absolute;top:-8px;left:18px;font-size:9.5px;letter-spacing:1px;text-transform:uppercase;font-weight:600;color:#fff;background:var(--green);padding:4px 10px;border-radius:99px;box-shadow:var(--shadow-sm);}
+
+.tagband{text-align:center;margin:34px 0 6px;}
+.tagband .ph{font:var(--title);font-size:22px;color:var(--coral);}
+.tagband .ps{font-size:13px;color:var(--navy);opacity:.6;margin-top:6px;}
+
+.legalbar{text-align:center;font-size:11px;color:var(--navy);opacity:.45;padding:18px;letter-spacing:.3px;}
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="topbar">
+    <span class="wordmark" aria-label="Milk by Mom">
+      <svg class="drop" viewBox="0 0 16 22" fill="none" aria-hidden="true"><path d="M8 1C8 1 1 9.5 1 14.4 1 18.6 4.1 21 8 21s7-2.4 7-6.6C15 9.5 8 1 8 1Z" fill="currentColor"/></svg>
+      Milk <span class="by">by</span> Mom
+    </span>
+    <span class="toolkit-tag">Freedom Toolkit™</span>
+  </header>
+
+  <main class="stage">
+    <section class="hero">
+      <svg class="drop-bg" viewBox="0 0 16 22" fill="#fff" aria-hidden="true"><path d="M8 1C8 1 1 9.5 1 14.4 1 18.6 4.1 21 8 21s7-2.4 7-6.6C15 9.5 8 1 8 1Z"/></svg>
+      <p class="he">Your customer-only hub</p>
+      <h1>Welcome to Your Freedom Toolkit™</h1>
+      <p>Because preserving your milk is only part of the journey. Plan, protect, and confidently use every ounce — your milk, your way, your timeline.</p>
+    </section>
+
+    <div class="sec-head">
+      <h2>Your modules</h2>
+      <span class="count">2 of 8 ready</span>
+    </div>
+
+    <nav class="modules" id="modules"></nav>
+
+    <div class="tagband">
+      <div class="ph">Your milk. Your way.</div>
+      <div class="ps">New modules are added to your Toolkit over time.</div>
+    </div>
+  </main>
+
+  <div class="legalbar">The Milk by Mom Freedom Toolkit™ · Built by moms. Backed by science.</div>
+</div>
+
+<script>
+const MODULES = [
+  { n:1, name:"Build My Reserve™", desc:"Know exactly how much milk you need — no guesswork.", href:"module-1-build-my-reserve/index.html", ready:true,
+    icon:'<path d="M3 13h4l3 7 4-16 3 9h4"/>' },
+  { n:2, name:"Protect My Stash™", desc:"Organize, track, and estimate your freezer stash with confidence.", href:"module-2-protect-my-stash/index.html", ready:true,
+    icon:'<path d="M12 2 4 6v6c0 5 3.5 8 8 9 4.5-1 8-4 8-9V6l-8-4Z"/><path d="m9 12 2 2 4-4"/>' },
+  { n:3, name:"Caregiver Handoff Center™", desc:"Give partners, grandparents & caregivers confidence feeding baby.", ready:false,
+    icon:'<circle cx="9" cy="8" r="3"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/><path d="M17 11l2 2 3-3"/>' },
+  { n:4, name:"Return-to-Work Planner™", desc:"Confidently prepare for your transition back to work.", ready:false,
+    icon:'<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>' },
+  { n:5, name:"Travel With Confidence™", desc:"Keep your freedom and flexibility while you travel.", ready:false,
+    icon:'<path d="M2 16l8-2 4-9 2 1-2 8 6-1v2l-6 1-2 5-2-1 1-4-7 2z"/>' },
+  { n:6, name:"Emergency Preparedness™", desc:"Peace of mind for outages, disasters & the unexpected.", ready:false,
+    icon:'<path d="M12 2 4 6v6c0 5 3.5 8 8 9 4.5-1 8-4 8-9V6l-8-4Z"/><path d="M12 8v4m0 4h.01"/>' },
+  { n:7, name:"Weaning & Long-Term Feeding™", desc:"Plan beyond pumping — extend flexibility on your timeline.", ready:false,
+    icon:'<path d="M3 12c0-5 4-9 9-9s9 4 9 9-4 9-9 9"/><path d="M12 8v8m-4-4h8"/>' },
+  { n:8, name:"Resource Library™", desc:"Expert-backed education, guides & real mom stories.", ready:false,
+    icon:'<path d="M4 19V5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2Z"/><path d="M19 3v18"/>' },
+];
+
+document.getElementById("modules").innerHTML = MODULES.map(m => {
+  const inner = `
+    ${m.ready ? '<span class="ready-pill">Ready</span>' : ''}
+    <span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">${m.icon}</svg></span>
+    <span class="body">
+      <span class="mnum">Module ${m.n}</span>
+      <span class="mname">${m.name}</span>
+      <span class="mdesc">${m.desc}</span>
+    </span>
+    ${m.ready ? '<span class="go">→</span>' : '<span class="soon">Coming soon</span>'}`;
+  return m.ready
+    ? `<a class="module ready" href="${m.href}">${inner}</a>`
+    : `<div class="module locked">${inner}</div>`;
+}).join("");
+</script>
+</body>
+</html>

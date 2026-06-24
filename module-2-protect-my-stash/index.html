@@ -1,0 +1,676 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Protect My Stash™ · Milk by Mom Freedom Toolkit</title>
+<meta name="description" content="Organize, protect, and confidently use your breast milk stash. Part of Your Breast Milk Freedom Plan™ by Milk by Mom." />
+<style>
+/* ============================================================
+   Milk by Mom — Freedom Toolkit · Module 2: Protect My Stash™
+   Self-contained prototype. Mobile-first. Embeds into Shopify.
+   ============================================================ */
+@font-face { font-family:"Thrift"; src:url("../assets/fonts/Thrift-Regular.woff2") format("woff2"),url("../assets/fonts/Thrift-Regular.woff") format("woff"); font-weight:400; font-style:normal; font-display:swap; }
+@font-face { font-family:"Thrift"; src:url("../assets/fonts/Thrift-Italic.woff2") format("woff2"),url("../assets/fonts/Thrift-Italic.woff") format("woff"); font-weight:400; font-style:italic; font-display:swap; }
+@font-face { font-family:"Gotham Medium"; src:url("../assets/fonts/Gotham-Medium.ttf") format("truetype"); font-weight:400 600; font-style:normal; font-display:swap; }
+@font-face { font-family:"Gotham Medium"; src:url("../assets/fonts/Gotham-Medium-Italic.otf") format("opentype"); font-weight:400 600; font-style:italic; font-display:swap; }
+
+:root{
+  --coral:#f37d77; --coral-deep:#e8635c; --navy:#1c2f5b; --peach:#f9d6bd; --peach-soft:#fceadd;
+  --gold:#eac965; --green:#b5ca99; --gray:#e8e8e8; --cream:#fbf7f3; --ink:#2b3247; --white:#fff;
+  --title:italic 400 1em/1.05 "Thrift",Georgia,serif;
+  --body:400 1em/1.6 "Gotham Medium","Helvetica Neue",Arial,sans-serif;
+  --shadow-sm:0 2px 10px rgba(28,47,91,.06); --shadow-md:0 12px 34px rgba(28,47,91,.10); --shadow-lg:0 24px 60px rgba(28,47,91,.16);
+  --radius:22px; --radius-sm:14px; --maxw:720px;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+html,body{margin:0;padding:0;}
+body{font:var(--body);color:var(--ink);background:var(--cream);-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;}
+.app{max-width:var(--maxw);margin:0 auto;min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;background:var(--cream);}
+
+.topbar{position:sticky;top:0;z-index:30;display:flex;align-items:center;gap:12px;padding:14px 20px;background:rgba(251,247,243,.86);backdrop-filter:saturate(140%) blur(10px);border-bottom:1px solid rgba(28,47,91,.07);}
+.wordmark{display:flex;align-items:baseline;gap:5px;font:var(--title);font-size:26px;color:var(--coral);line-height:1;text-decoration:none;}
+.wordmark .by{font:var(--body);font-size:11px;font-style:normal;letter-spacing:1px;transform:translateY(-3px);color:var(--coral);}
+.drop{width:16px;height:22px;flex:none;margin-right:2px;transform:translateY(2px);}
+.topbar .toolkit-tag{margin-left:auto;font-size:10px;letter-spacing:1.4px;text-transform:uppercase;color:var(--navy);opacity:.55;}
+
+.progress-wrap{padding:0 20px 4px;background:var(--cream);position:sticky;top:57px;z-index:20;padding-top:12px;}
+.progress-meta{display:flex;justify-content:space-between;align-items:center;font-size:11px;letter-spacing:1px;text-transform:uppercase;color:var(--navy);opacity:.6;margin-bottom:7px;}
+.progress-track{height:6px;border-radius:99px;background:var(--gray);overflow:hidden;}
+.progress-bar{height:100%;width:0%;border-radius:99px;background:linear-gradient(90deg,var(--coral),var(--coral-deep));transition:width .55s cubic-bezier(.4,0,.2,1);}
+
+.stage{flex:1;padding:26px 20px 40px;}
+.screen{display:none;animation:rise .5s cubic-bezier(.2,.7,.3,1) both;}
+.screen.active{display:block;}
+@keyframes rise{from{opacity:0;transform:translateY(14px);}to{opacity:1;transform:translateY(0);}}
+
+.eyebrow{font-size:11px;letter-spacing:2px;text-transform:uppercase;color:var(--coral);font-weight:600;margin:0 0 12px;}
+h1.title{font:var(--title);font-size:clamp(32px,8.5vw,48px);color:var(--navy);margin:0 0 14px;line-height:1.02;}
+.lead{font-size:16px;color:var(--ink);opacity:.85;margin:0 0 26px;}
+
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:9px;font:var(--body);font-size:16px;font-weight:600;border:none;border-radius:99px;cursor:pointer;padding:16px 30px;transition:transform .15s ease,box-shadow .2s ease,background .2s ease;text-decoration:none;}
+.btn:active{transform:translateY(1px) scale(.99);}
+.btn-primary{background:var(--coral);color:#fff;box-shadow:0 8px 22px rgba(243,125,119,.36);}
+.btn-primary:hover{background:var(--coral-deep);}
+.btn-primary .arrow{transition:transform .2s ease;}
+.btn-primary:hover .arrow{transform:translateX(4px);}
+.btn-ghost{background:transparent;color:var(--navy);padding:14px 18px;}
+.btn-ghost:hover{color:var(--coral);}
+.btn-outline{background:#fff;color:var(--navy);border:1.5px solid rgba(28,47,91,.18);box-shadow:var(--shadow-sm);}
+.btn-outline:hover{border-color:var(--coral);color:var(--coral);}
+.btn[disabled]{opacity:.4;pointer-events:none;}
+.btn-block{width:100%;}
+.nav-row{display:flex;align-items:center;gap:12px;margin-top:30px;}
+.nav-row .spacer{flex:1;}
+
+/* hero */
+.hero{position:relative;border-radius:var(--radius);overflow:hidden;background:linear-gradient(160deg,#2a3f72 0%,var(--navy) 95%);padding:30px 26px 28px;color:#fff;box-shadow:var(--shadow-md);margin-bottom:24px;}
+.hero .hero-art{position:absolute;right:-20px;bottom:-30px;width:190px;opacity:.18;pointer-events:none;}
+.hero .hero-eyebrow{font-size:11px;letter-spacing:2px;text-transform:uppercase;color:#fff;opacity:.8;margin:0 0 14px;font-weight:600;}
+.hero h1{font:var(--title);font-size:clamp(34px,9vw,52px);color:#fff;margin:0 0 16px;line-height:1;max-width:13ch;position:relative;z-index:2;}
+.hero p{font-size:15.5px;line-height:1.55;margin:0;max-width:32ch;position:relative;z-index:2;color:#fff;opacity:.92;}
+.tagline-pill{display:inline-flex;align-items:center;gap:8px;margin-top:22px;padding:9px 16px;border-radius:99px;background:rgba(255,255,255,.16);font-size:12.5px;position:relative;z-index:2;}
+
+/* value drops (screen 2) */
+.value-drops{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;margin:6px 0 4px;}
+.vdrop{position:relative;width:96px;height:120px;display:grid;place-items:center;text-align:center;}
+.vdrop svg{position:absolute;inset:0;width:100%;height:100%;}
+.vdrop span{position:relative;z-index:2;color:#fff;font-weight:600;font-size:13px;letter-spacing:.3px;}
+.vdrop:nth-child(1) svg{color:var(--coral);}
+.vdrop:nth-child(2) svg{color:var(--navy);}
+.vdrop:nth-child(3) svg{color:var(--gold);}
+.vdrop:nth-child(3) span{color:var(--navy);}
+.vdrop:nth-child(4) svg{color:var(--green);}
+.vdrop:nth-child(4) span{color:var(--navy);}
+.vdrop:nth-child(5) svg{color:var(--coral-deep);}
+
+/* generic grid cards */
+.card-grid{display:grid;grid-template-columns:1fr 1fr;gap:13px;}
+.mini-card{background:#fff;border-radius:var(--radius-sm);padding:16px 15px;box-shadow:var(--shadow-sm);display:flex;flex-direction:column;gap:8px;}
+.mini-card .ic{width:38px;height:38px;border-radius:11px;display:grid;place-items:center;background:var(--peach-soft);color:var(--coral);}
+.mini-card .ic svg{width:20px;height:20px;}
+.mini-card .t{font-weight:600;color:var(--navy);font-size:14px;line-height:1.25;}
+
+.callout{display:flex;gap:13px;align-items:flex-start;background:var(--peach-soft);border-radius:var(--radius-sm);padding:16px 18px;margin:22px 0 0;border-left:4px solid var(--gold);}
+.callout .ci{flex:none;width:24px;height:24px;color:var(--gold);margin-top:1px;}
+.callout p{margin:0;font-size:13.5px;line-height:1.5;color:var(--navy);}
+.callout strong{font-weight:600;}
+
+/* steps circular workflow (screen 4) */
+.flow{display:flex;flex-direction:column;gap:0;}
+.flow-step{display:flex;align-items:center;gap:16px;padding:16px 18px;background:#fff;border-radius:var(--radius-sm);box-shadow:var(--shadow-sm);position:relative;}
+.flow-connector{width:2px;height:18px;background:var(--peach);margin-left:43px;}
+.flow-step .badge{flex:none;width:48px;height:48px;border-radius:14px;background:var(--navy);color:#fff;display:grid;place-items:center;}
+.flow-step .badge svg{width:24px;height:24px;}
+.flow-step .ft .k{font-size:11px;letter-spacing:1px;text-transform:uppercase;color:var(--coral);font-weight:600;}
+.flow-step .ft .nm{font-weight:600;color:var(--navy);font-size:17px;margin-top:2px;}
+.flow-step .ft .ds{font-size:13px;opacity:.6;margin-top:2px;}
+
+/* inventory tracker (screen 5) */
+.inv-table{background:#fff;border-radius:var(--radius-sm);box-shadow:var(--shadow-sm);overflow:hidden;}
+.inv-row{display:grid;grid-template-columns:1.1fr .7fr 1fr 24px;gap:8px;padding:11px 12px;border-bottom:1px solid rgba(28,47,91,.07);align-items:center;}
+.inv-row.head{background:var(--navy);}
+.inv-row.head span{font-size:10px;letter-spacing:.6px;text-transform:uppercase;color:#fff;opacity:.85;font-weight:600;}
+.inv-row input{font:var(--body);font-size:13.5px;border:1px solid rgba(28,47,91,.14);border-radius:9px;padding:9px 9px;width:100%;background:var(--cream);color:var(--navy);}
+.inv-row input:focus{outline:none;border-color:var(--coral);background:#fff;}
+.inv-row .del{background:none;border:none;color:var(--coral);cursor:pointer;font-size:18px;line-height:1;padding:4px;}
+.inv-foot{display:flex;align-items:center;justify-content:space-between;padding:14px 14px;}
+.inv-foot .total{font:var(--title);font-style:italic;font-size:26px;color:var(--navy);}
+.inv-foot .total small{font:var(--body);font-size:13px;opacity:.6;}
+.add-row{display:inline-flex;align-items:center;gap:7px;background:var(--peach-soft);color:var(--coral);border:none;border-radius:99px;padding:10px 16px;font:var(--body);font-weight:600;font-size:14px;cursor:pointer;margin-top:14px;}
+.add-row:hover{background:var(--peach);}
+
+/* estimator method cards (screen 6) */
+.method-grid{display:grid;grid-template-columns:1fr 1fr;gap:13px;}
+@media (max-width:380px){.method-grid,.card-grid{grid-template-columns:1fr;}}
+.method-card{position:relative;text-align:left;cursor:pointer;background:#fff;border:2px solid transparent;border-radius:var(--radius-sm);padding:18px 16px;box-shadow:var(--shadow-sm);transition:transform .18s ease,box-shadow .2s ease,border-color .2s ease;display:flex;flex-direction:column;gap:8px;min-height:128px;}
+.method-card:hover{transform:translateY(-3px);box-shadow:var(--shadow-md);}
+.method-card.selected{border-color:var(--coral);}
+.method-card .emoji{font-size:30px;line-height:1;}
+.method-card .label{font-weight:600;color:var(--navy);font-size:14.5px;line-height:1.25;}
+.method-card .sub{font-size:12px;color:var(--ink);opacity:.6;line-height:1.4;}
+
+/* question fields (screen 7) */
+.field{margin-bottom:20px;}
+.field>label{display:block;font-size:13px;font-weight:600;color:var(--navy);margin-bottom:9px;}
+.stepper{display:inline-flex;align-items:center;background:#fff;border:1.5px solid rgba(28,47,91,.16);border-radius:99px;overflow:hidden;box-shadow:var(--shadow-sm);}
+.stepper button{width:50px;height:52px;border:none;background:#fff;cursor:pointer;font-size:24px;color:var(--coral);line-height:1;transition:background .15s ease;}
+.stepper button:hover{background:var(--peach-soft);}
+.stepper .val{min-width:104px;text-align:center;font-weight:600;color:var(--navy);font-size:18px;display:flex;flex-direction:column;line-height:1.05;}
+.stepper .val small{font-size:11px;font-weight:400;opacity:.55;}
+.seg{display:flex;flex-wrap:wrap;gap:8px;}
+.seg button{font:var(--body);font-size:14px;cursor:pointer;padding:11px 16px;border-radius:99px;border:1.5px solid rgba(28,47,91,.16);background:#fff;color:var(--navy);transition:all .15s ease;}
+.seg button:hover{border-color:var(--coral);}
+.seg button.on{background:var(--navy);color:#fff;border-color:var(--navy);}
+
+/* WRAPPED reveal (screen 8) */
+.wrapped{position:relative;border-radius:var(--radius);overflow:hidden;background:linear-gradient(165deg,#34508f 0%,var(--navy) 60%,#16244a 100%);color:#fff;padding:34px 24px 30px;box-shadow:var(--shadow-lg);text-align:center;min-height:520px;}
+.wrapped .wglow{position:absolute;width:280px;height:280px;border-radius:50%;background:radial-gradient(circle,rgba(243,125,119,.5),transparent 65%);top:-90px;right:-70px;filter:blur(6px);}
+.wrapped .wglow2{position:absolute;width:240px;height:240px;border-radius:50%;background:radial-gradient(circle,rgba(234,201,101,.4),transparent 65%);bottom:-80px;left:-60px;}
+.wrapped .wcontent{position:relative;z-index:2;}
+.w-eyebrow{font-size:12px;letter-spacing:2px;text-transform:uppercase;opacity:.8;margin:0 0 6px;}
+.w-head{font:var(--title);font-style:italic;font-size:30px;margin:0 0 22px;line-height:1.05;}
+.w-bignum{font:var(--title);font-style:italic;font-size:96px;line-height:.9;margin:0;background:linear-gradient(180deg,#fff,#ffd9cf);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;}
+.w-unit{font-size:15px;letter-spacing:2px;text-transform:uppercase;opacity:.85;margin:4px 0 4px;}
+.w-sub{font-size:14px;opacity:.85;margin:18px 0 16px;}
+.w-metrics{display:grid;grid-template-columns:1fr 1fr;gap:11px;margin:6px 0 18px;}
+.w-metric{background:rgba(255,255,255,.10);border:1px solid rgba(255,255,255,.14);border-radius:16px;padding:15px 12px;opacity:0;transform:translateY(12px);}
+.w-metric.in{opacity:1;transform:translateY(0);transition:all .5s cubic-bezier(.2,.8,.3,1);}
+.w-metric .me{font-size:22px;}
+.w-metric .mv{font:var(--title);font-style:italic;font-size:30px;margin:4px 0 1px;}
+.w-metric .ml{font-size:11px;letter-spacing:.6px;text-transform:uppercase;opacity:.8;}
+.w-reserve{display:inline-flex;align-items:center;gap:9px;background:#fff;color:var(--navy);border-radius:99px;padding:11px 20px;font-weight:600;font-size:15px;opacity:0;transform:scale(.9);}
+.w-reserve.in{opacity:1;transform:scale(1);transition:all .5s cubic-bezier(.2,.8,.3,1.3);}
+.w-reserve .dot{width:9px;height:9px;border-radius:50%;background:var(--coral);}
+.wrapped-foot-copy{font-size:13px;line-height:1.55;color:var(--navy);background:var(--peach-soft);border-radius:var(--radius-sm);padding:16px 18px;margin-top:20px;}
+.wrapped-foot-copy strong{font-weight:600;}
+.confetti{position:absolute;top:-12px;width:9px;height:14px;opacity:0;z-index:3;border-radius:2px;}
+
+/* checklist (screen 10) */
+.check-list{display:flex;flex-direction:column;gap:10px;}
+.check-item{display:flex;align-items:center;gap:14px;background:#fff;border-radius:var(--radius-sm);padding:15px 16px;box-shadow:var(--shadow-sm);cursor:pointer;border:2px solid transparent;transition:border-color .2s ease;}
+.check-item.on{border-color:var(--green);}
+.check-item .box{flex:none;width:26px;height:26px;border-radius:8px;border:2px solid var(--gray);display:grid;place-items:center;color:#fff;transition:all .2s ease;}
+.check-item.on .box{background:var(--green);border-color:var(--green);}
+.check-item .box svg{width:15px;height:15px;opacity:0;transition:opacity .2s ease;}
+.check-item.on .box svg{opacity:1;}
+.check-item .ct{font-size:15px;color:var(--navy);font-weight:600;}
+.check-item.on .ct{opacity:.65;}
+
+/* scenarios */
+.scenario{background:#fff;border-radius:var(--radius-sm);padding:18px;box-shadow:var(--shadow-sm);margin-bottom:13px;border-top:4px solid var(--coral);}
+.scenario:nth-child(2){border-top-color:var(--gold);}
+.scenario:nth-child(3){border-top-color:var(--green);}
+.scenario .sname{font-weight:600;color:var(--navy);font-size:15px;}
+.scenario .sadvice{font-size:13.5px;opacity:.7;margin-top:7px;line-height:1.5;}
+
+/* actions / next module / articles (reused) */
+.action-row{display:grid;grid-template-columns:1fr 1fr;gap:11px;margin-top:18px;}
+.action-row .btn-block{grid-column:1 / -1;}
+.email-capture{display:flex;gap:9px;}
+.email-capture input{flex:1;font:var(--body);font-size:15px;padding:14px 16px;border:1.5px solid rgba(28,47,91,.16);border-radius:99px;background:#fff;color:var(--navy);}
+.email-capture input:focus{outline:none;border-color:var(--coral);}
+
+.next-module{background:linear-gradient(155deg,#2a3f72,var(--navy));border-radius:var(--radius);padding:26px 22px;color:#fff;box-shadow:var(--shadow-md);margin-bottom:22px;}
+.next-module .nm-tag{font-size:11px;letter-spacing:2px;text-transform:uppercase;opacity:.7;}
+.next-module h2{font:var(--title);font-style:italic;font-size:30px;margin:8px 0 10px;color:#fff;}
+.next-module p{font-size:14.5px;line-height:1.55;opacity:.88;margin:0 0 20px;}
+.next-module .btn-primary{background:#fff;color:var(--navy);box-shadow:none;}
+.next-module .btn-primary:hover{background:var(--peach);}
+
+.articles h3{font-size:13px;letter-spacing:1px;text-transform:uppercase;color:var(--coral);margin:0 0 12px;}
+.article{display:flex;align-items:center;gap:13px;background:#fff;border-radius:var(--radius-sm);padding:15px 16px;box-shadow:var(--shadow-sm);margin-bottom:10px;text-decoration:none;color:inherit;transition:transform .15s ease,box-shadow .2s ease;}
+.article:hover{transform:translateY(-2px);box-shadow:var(--shadow-md);}
+.article .at{flex:none;width:38px;height:38px;border-radius:10px;background:var(--peach-soft);color:var(--coral);display:grid;place-items:center;}
+.article .atext .h{font-weight:600;color:var(--navy);font-size:14px;line-height:1.3;}
+.article .atext .s{font-size:12px;opacity:.55;margin-top:2px;}
+.article .chev{margin-left:auto;color:var(--coral);opacity:.6;}
+
+.restart{text-align:center;margin-top:8px;}
+.legalbar{text-align:center;font-size:11px;color:var(--navy);opacity:.45;padding:18px;letter-spacing:.3px;}
+.toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%) translateY(20px);background:var(--navy);color:#fff;padding:13px 22px;border-radius:99px;font-size:14px;box-shadow:var(--shadow-lg);opacity:0;pointer-events:none;transition:all .3s ease;z-index:60;max-width:90%;}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0);}
+
+@media print{.topbar,.progress-wrap,.nav-row,.btn,.email-capture,.add-row,.legalbar,.restart,.next-module,.articles{display:none!important;}}
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="topbar">
+    <a class="wordmark" href="../index.html" aria-label="Milk by Mom — back to Toolkit">
+      <svg class="drop" viewBox="0 0 16 22" fill="none" aria-hidden="true"><path d="M8 1C8 1 1 9.5 1 14.4 1 18.6 4.1 21 8 21s7-2.4 7-6.6C15 9.5 8 1 8 1Z" fill="currentColor"/></svg>
+      Milk <span class="by">by</span> Mom
+    </a>
+    <span class="toolkit-tag">Freedom Toolkit™</span>
+  </header>
+
+  <div class="progress-wrap">
+    <div class="progress-meta"><span id="step-label">Welcome</span><span id="step-count">Step 1 of 12</span></div>
+    <div class="progress-track"><div class="progress-bar" id="bar"></div></div>
+  </div>
+
+  <main class="stage">
+
+    <!-- 1 WELCOME -->
+    <section class="screen active" data-step="1" data-label="Welcome">
+      <div class="hero">
+        <svg class="hero-art" viewBox="0 0 16 22" fill="#fff" aria-hidden="true"><path d="M8 1C8 1 1 9.5 1 14.4 1 18.6 4.1 21 8 21s7-2.4 7-6.6C15 9.5 8 1 8 1Z"/></svg>
+        <p class="hero-eyebrow">Your Breast Milk Freedom Plan™</p>
+        <h1>Protect Every Ounce. Simplify Every Decision.</h1>
+        <p>Every ounce of breast milk represents time, energy, and love. Let's make it easier to organize, protect, and confidently use your stash.</p>
+        <span class="tagline-pill">🤍 Your milk. Your way. Your timeline.</span>
+      </div>
+      <p class="lead">In about 6–8 minutes you'll have an organization system, a freezer inventory, and a clear picture of exactly how much milk you have.</p>
+      <button class="btn btn-primary btn-block" onclick="next()">Protect My Stash <span class="arrow">→</span></button>
+    </section>
+
+    <!-- 2 EVERY OUNCE HAS VALUE -->
+    <section class="screen" data-step="2" data-label="Every Ounce">
+      <p class="eyebrow">Every ounce has value</p>
+      <h1 class="title">Your milk is more than food.</h1>
+      <p class="lead">Every ounce represents time spent pumping, late nights, early mornings, and your commitment to your baby.</p>
+      <div class="value-drops">
+        <div class="vdrop"><svg viewBox="0 0 16 22" fill="currentColor"><path d="M8 1C8 1 1 9.5 1 14.4 1 18.6 4.1 21 8 21s7-2.4 7-6.6C15 9.5 8 1 8 1Z"/></svg><span>Time</span></div>
+        <div class="vdrop"><svg viewBox="0 0 16 22" fill="currentColor"><path d="M8 1C8 1 1 9.5 1 14.4 1 18.6 4.1 21 8 21s7-2.4 7-6.6C15 9.5 8 1 8 1Z"/></svg><span>Love</span></div>
+        <div class="vdrop"><svg viewBox="0 0 16 22" fill="currentColor"><path d="M8 1C8 1 1 9.5 1 14.4 1 18.6 4.1 21 8 21s7-2.4 7-6.6C15 9.5 8 1 8 1Z"/></svg><span>Energy</span></div>
+        <div class="vdrop"><svg viewBox="0 0 16 22" fill="currentColor"><path d="M8 1C8 1 1 9.5 1 14.4 1 18.6 4.1 21 8 21s7-2.4 7-6.6C15 9.5 8 1 8 1Z"/></svg><span>Sacrifice</span></div>
+        <div class="vdrop"><svg viewBox="0 0 16 22" fill="currentColor"><path d="M8 1C8 1 1 9.5 1 14.4 1 18.6 4.1 21 8 21s7-2.4 7-6.6C15 9.5 8 1 8 1Z"/></svg><span>Flexibility</span></div>
+      </div>
+      <div class="callout">
+        <svg class="ci" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.6l-1-1a5.5 5.5 0 0 0-7.8 7.8l1 1L12 21l7.8-7.6 1-1a5.5 5.5 0 0 0 0-7.8Z"/></svg>
+        <p>Protecting your stash is one of the most valuable things you can do for your baby — and your peace of mind.</p>
+      </div>
+      <div class="nav-row"><button class="btn btn-ghost" onclick="prev()">← Back</button><span class="spacer"></span><button class="btn btn-primary" onclick="next()">Continue <span class="arrow">→</span></button></div>
+    </section>
+
+    <!-- 3 CAUSES OF WASTE -->
+    <section class="screen" data-step="3" data-label="Avoiding Waste">
+      <p class="eyebrow">The biggest causes of milk waste</p>
+      <h1 class="title">Where ounces slip away.</h1>
+      <p class="lead">Most milk loss happens because moms are carrying an enormous mental load. A simple system prevents unnecessary waste.</p>
+      <div class="card-grid" id="waste-grid"></div>
+      <div class="nav-row"><button class="btn btn-ghost" onclick="prev()">← Back</button><span class="spacer"></span><button class="btn btn-primary" onclick="next()">Continue <span class="arrow">→</span></button></div>
+    </section>
+
+    <!-- 4 ORGANIZATION SYSTEM -->
+    <section class="screen" data-step="4" data-label="Your System">
+      <p class="eyebrow">My milk organization system</p>
+      <h1 class="title">Four simple steps.</h1>
+      <p class="lead">A rhythm you can trust — so nothing gets lost and nothing goes to waste.</p>
+      <div class="flow" id="flow"></div>
+      <div class="nav-row"><button class="btn btn-ghost" onclick="prev()">← Back</button><span class="spacer"></span><button class="btn btn-primary" onclick="next()">Continue <span class="arrow">→</span></button></div>
+    </section>
+
+    <!-- 5 INVENTORY TRACKER -->
+    <section class="screen" data-step="5" data-label="Inventory">
+      <p class="eyebrow">Freezer inventory tracker</p>
+      <h1 class="title">What's in your freezer?</h1>
+      <p class="lead">Knowing what you have creates flexibility and makes planning easier. Add as many entries as you like.</p>
+      <div class="inv-table">
+        <div class="inv-row head"><span>Date pumped</span><span>Ounces</span><span>Location</span><span></span></div>
+        <div id="inv-rows"></div>
+        <div class="inv-foot"><span class="muted" style="font-size:12px;opacity:.6">Tracked total</span><span class="total"><span id="inv-total">0</span> <small>oz</small></span></div>
+      </div>
+      <button class="add-row" onclick="addInvRow()">＋ Add entry</button>
+      <div class="callout">
+        <svg class="ci" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2 4 7v6c0 5 3.5 8 8 9 4.5-1 8-4 8-9V7l-8-5Z"/></svg>
+        <p>Don't have time to log every bag? No problem — the next step <strong>estimates your whole stash</strong> in seconds.</p>
+      </div>
+      <div class="nav-row"><button class="btn btn-ghost" onclick="prev()">← Back</button><span class="spacer"></span><button class="btn btn-primary" onclick="next()">Estimate my stash <span class="arrow">→</span></button></div>
+    </section>
+
+    <!-- 6 ESTIMATOR METHOD -->
+    <section class="screen" data-step="6" data-label="Estimator">
+      <p class="eyebrow">How much milk do I have?™</p>
+      <h1 class="title">Understand your stash at a glance.</h1>
+      <p class="lead">Not sure how much milk you have stored? Pick the way that's easiest for you — we'll do the math.</p>
+      <div class="method-grid" id="method-grid"></div>
+      <div class="nav-row"><button class="btn btn-ghost" onclick="prev()">← Back</button><span class="spacer"></span><button class="btn btn-primary" id="method-next" disabled onclick="next()">Continue <span class="arrow">→</span></button></div>
+    </section>
+
+    <!-- 7 ESTIMATOR QUESTIONS -->
+    <section class="screen" data-step="7" data-label="Your Numbers">
+      <p class="eyebrow" id="q-eyebrow">Your numbers</p>
+      <h1 class="title" id="q-title">Just a couple of details.</h1>
+      <p class="lead" id="q-lead">We'll turn these into your estimated total.</p>
+      <div id="q-fields"></div>
+      <div class="nav-row"><button class="btn btn-ghost" onclick="prev()">← Back</button><span class="spacer"></span><button class="btn btn-primary" onclick="goReveal()">Reveal my stash <span class="arrow">→</span></button></div>
+    </section>
+
+    <!-- 8 WRAPPED REVEAL -->
+    <section class="screen" data-step="8" data-label="Your Stash">
+      <div class="wrapped">
+        <div class="wglow"></div><div class="wglow2"></div>
+        <div class="wcontent">
+          <p class="w-eyebrow">You have approximately…</p>
+          <p class="w-bignum"><span id="w-num">0</span></p>
+          <div class="w-unit">ounces stored</div>
+          <p class="w-sub">Here's what that could mean for your family.</p>
+          <div class="w-metrics">
+            <div class="w-metric" data-i="0"><div class="me">🏢</div><div class="mv" id="w-work">0</div><div class="ml">Workdays</div></div>
+            <div class="w-metric" data-i="1"><div class="me">✈️</div><div class="mv" id="w-travel">0</div><div class="ml">Travel days</div></div>
+            <div class="w-metric" data-i="2"><div class="me">⚡</div><div class="mv" id="w-emerg">0</div><div class="ml">Emergency days</div></div>
+            <div class="w-metric" data-i="3"><div class="me">❤️</div><div class="mv" id="w-flex">0</div><div class="ml">Days of flexibility</div></div>
+          </div>
+          <div class="w-reserve" id="w-reserve"><span class="dot"></span><span id="w-reserve-name">Flex Reserve™</span></div>
+        </div>
+      </div>
+      <div class="wrapped-foot-copy">
+        <strong>You don't need the biggest stash. You need a stash that supports your goals.</strong> Understanding what you have can make planning easier and help you use your milk with confidence.
+      </div>
+      <div class="action-row">
+        <button class="btn btn-outline" onclick="saveEstimate()">💾 Save My Estimate</button>
+        <button class="btn btn-outline" onclick="window.print()">🖨 Print</button>
+        <div class="email-capture btn-block">
+          <input type="email" id="email-in" placeholder="Email my results to me" />
+          <button class="btn btn-primary" style="padding:14px 22px" onclick="emailResults()">Send</button>
+        </div>
+        <a class="btn btn-primary btn-block" href="../module-1-build-my-reserve/index.html">Build My Reserve Plan <span class="arrow">→</span></a>
+      </div>
+      <div class="nav-row"><button class="btn btn-ghost" onclick="prev()">← Back</button><span class="spacer"></span><button class="btn btn-primary" onclick="next()">Continue <span class="arrow">→</span></button></div>
+    </section>
+
+    <!-- 9 ROTATION PLAN -->
+    <section class="screen" data-step="9" data-label="Rotation Plan">
+      <p class="eyebrow">My rotation plan</p>
+      <h1 class="title">First in. First out.</h1>
+      <p class="lead">A simple habit that keeps your oldest milk moving and your stash fresh.</p>
+      <div class="check-list" id="rotation-list"></div>
+      <div class="nav-row"><button class="btn btn-ghost" onclick="prev()">← Back</button><span class="spacer"></span><button class="btn btn-primary" onclick="next()">Continue <span class="arrow">→</span></button></div>
+    </section>
+
+    <!-- 10 CHECKLIST -->
+    <section class="screen" data-step="10" data-label="Checklist">
+      <p class="eyebrow">Protect my stash checklist</p>
+      <h1 class="title">Your protection plan.</h1>
+      <p class="lead">Check off what you've got covered. Come back anytime — this is yours.</p>
+      <div class="check-list" id="protect-list"></div>
+      <div class="action-row">
+        <button class="btn btn-outline" onclick="saveChecklist()">💾 Save</button>
+        <button class="btn btn-outline" onclick="window.print()">🖨 Print</button>
+        <div class="email-capture btn-block">
+          <input type="email" id="email-in2" placeholder="Email my checklist to me" />
+          <button class="btn btn-primary" style="padding:14px 22px" onclick="emailChecklist()">Send</button>
+        </div>
+      </div>
+      <div class="nav-row"><button class="btn btn-ghost" onclick="prev()">← Back</button><span class="spacer"></span><button class="btn btn-primary" onclick="next()">Continue <span class="arrow">→</span></button></div>
+    </section>
+
+    <!-- 11 SCENARIOS -->
+    <section class="screen" data-step="11" data-label="Real Life">
+      <p class="eyebrow">Real-life planning scenarios</p>
+      <h1 class="title">When life happens.</h1>
+      <p class="lead">A few common moments — and a confident next step for each.</p>
+      <div class="scenario"><div class="sname">🧊 My freezer is getting full.</div><div class="sadvice">Use your oldest milk first and rotate it into daily feeds. Consider freeze-drying a portion to free up space while protecting every ounce for the long term.</div></div>
+      <div class="scenario"><div class="sname">✈️ I'm planning to travel.</div><div class="sadvice">Estimate the ounces you'll need per day away, set that amount aside, and keep the rest organized at home. Travel With Confidence™ will walk you through it.</div></div>
+      <div class="scenario"><div class="sname">❤️ I want peace of mind.</div><div class="sadvice">Build a small emergency backup, review your reserve goals monthly, and keep your inventory current so you always know where you stand.</div></div>
+      <div class="nav-row"><button class="btn btn-ghost" onclick="prev()">← Back</button><span class="spacer"></span><button class="btn btn-primary" onclick="next()">What's next <span class="arrow">→</span></button></div>
+    </section>
+
+    <!-- 12 CONTINUE -->
+    <section class="screen" data-step="12" data-label="What's Next">
+      <p class="eyebrow">Continue your freedom plan</p>
+      <h1 class="title">Your stash is protected. 🎉</h1>
+      <p class="lead">You know what you have, what it means, and how to use it with confidence. Here's where to go next.</p>
+      <div class="next-module">
+        <div class="nm-tag">Recommended next module</div>
+        <h2>Travel With Confidence™</h2>
+        <p>Learn how to confidently use your milk while traveling and create more flexibility for your family.</p>
+        <button class="btn btn-primary" onclick="toast('Travel With Confidence™ is coming soon in your Toolkit')">Open module <span class="arrow">→</span></button>
+      </div>
+      <div class="articles">
+        <h3>Recommended reading</h3>
+        <a class="article" href="https://www.cdc.gov/breastfeeding/breast-milk-preparation-and-storage/handling-breastmilk.html" target="_blank" rel="noopener"><span class="at"><svg viewBox="0 0 24 24" width="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19V5a2 2 0 0 1 2-2h9l5 5v11a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2Z"/><path d="M14 3v6h6"/></svg></span><span class="atext"><span class="h">Proper Storage & Preparation of Breast Milk</span><span class="s">CDC</span></span><span class="chev">→</span></a>
+        <a class="article" href="https://www.cdc.gov/breastfeeding/breast-milk-preparation-and-storage/index.html" target="_blank" rel="noopener"><span class="at"><svg viewBox="0 0 24 24" width="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2 4 7v6c0 5 3.5 8 8 9 4.5-1 8-4 8-9V7l-8-5Z"/></svg></span><span class="atext"><span class="h">Breast Milk Storage Questions & Answers</span><span class="s">CDC</span></span><span class="chev">→</span></a>
+        <a class="article" href="https://www.bfmed.org" target="_blank" rel="noopener"><span class="at"><svg viewBox="0 0 24 24" width="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19V5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2Z"/><path d="M19 3v18"/></svg></span><span class="atext"><span class="h">Human Milk Storage Information</span><span class="s">Academy of Breastfeeding Medicine</span></span><span class="chev">→</span></a>
+      </div>
+      <div class="restart"><button class="btn btn-ghost" onclick="restart()">↺ Start over</button></div>
+    </section>
+
+  </main>
+  <div class="legalbar">Protect My Stash™ · Your Breast Milk Freedom Plan™ — part of the Milk by Mom Freedom Toolkit™</div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+/* ============================================================
+   Data
+   ============================================================ */
+const WASTE = [
+  { t:"Overpreparing bottles", icon:'<path d="M8 2h8M9 2v4l-2 4v10a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2V10l-2-4V2"/>' },
+  { t:"Forgotten freezer inventory", icon:'<rect x="4" y="3" width="16" height="18" rx="2"/><path d="M9 3v18M14 7v4"/>' },
+  { t:"Improper rotation", icon:'<path d="M21 12a9 9 0 1 1-3-6.7M21 4v5h-5"/>' },
+  { t:"Expired storage", icon:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>' },
+  { t:"Travel disruptions", icon:'<path d="M2 16l8-2 4-9 2 1-2 8 6-1v2l-6 1-2 5-2-1 1-4-7 2z"/>' },
+  { t:"Power outages", icon:'<path d="M13 2 4 14h6l-1 8 9-12h-6l1-8z"/>' },
+];
+const FLOW = [
+  { k:"Step 1", nm:"Date It", ds:"Label every bag the day you pump.", icon:'<path d="M8 2v4M16 2v4M3 10h18M5 4h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2Z"/>' },
+  { k:"Step 2", nm:"Store It", ds:"Lay flat or build milk bricks to save space.", icon:'<rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M9 3v18"/>' },
+  { k:"Step 3", nm:"Track It", ds:"Log it in your inventory so nothing hides.", icon:'<path d="M9 11l3 3L22 4M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/>' },
+  { k:"Step 4", nm:"Use Oldest First", ds:"Rotate so every ounce gets used in time.", icon:'<path d="M21 12a9 9 0 1 1-3-6.7M21 4v5h-5"/>' },
+];
+const ROTATION = ["Label every bag by date","Group milk by month","Keep your oldest milk visible & in front","Review your inventory regularly"];
+const PROTECT = ["Keep an inventory","Rotate milk regularly","Organize milk by date","Review reserve goals monthly","Create an emergency backup plan","Build a travel plan"];
+
+const METHODS = [
+  { id:"bags",   emoji:"🍼", label:"Number of bags",   sub:"I know roughly how many bags I have." },
+  { id:"bricks", emoji:"🧊", label:"Milk bricks",       sub:"I organize my milk into bricks." },
+  { id:"pump",   emoji:"📈", label:"Daily pump output", sub:"I know my average daily output." },
+  { id:"freezer",emoji:"❄️", label:"Freezer size",      sub:"I only know my freezer size." },
+];
+// rough milk-storage capacity by freezer type (oz) — clearly an estimate, scaled by fill level
+const FREEZER_SIZES = [
+  { id:"fridge", label:"Refrigerator freezer", cap:240 },
+  { id:"small",  label:"Small chest freezer",  cap:640 },
+  { id:"medium", label:"Medium chest freezer", cap:1100 },
+  { id:"large",  label:"Large chest freezer",  cap:1900 },
+];
+
+/* feeding rates (oz/day) used to translate ounces into days */
+const RATE = { work:20, travel:24, emergency:18, flexibility:16 };
+
+const state = {
+  inventory: [],
+  method: null,
+  // method inputs
+  bags:30, ozPerBag:4,
+  bricks:6, bagsPerBrick:5, brickOz:4,
+  dailyPump:24, freezeDays:14,
+  freezerSize:"medium", fillLevel:0.5,
+};
+
+const TOTAL_STEPS = 12;
+let current = 1;
+
+/* ============================================================
+   Builders
+   ============================================================ */
+function buildWaste(){
+  document.getElementById("waste-grid").innerHTML = WASTE.map(w=>`
+    <div class="mini-card"><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">${w.icon}</svg></span><span class="t">${w.t}</span></div>`).join("");
+}
+function buildFlow(){
+  document.getElementById("flow").innerHTML = FLOW.map((f,i)=>`
+    <div class="flow-step"><span class="badge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">${f.icon}</svg></span>
+      <span class="ft"><span class="k">${f.k}</span><span class="nm">${f.nm}</span><span class="ds">${f.ds}</span></span></div>
+    ${i<FLOW.length-1?'<div class="flow-connector"></div>':''}`).join("");
+}
+function buildMethods(){
+  document.getElementById("method-grid").innerHTML = METHODS.map(m=>`
+    <button class="method-card" data-id="${m.id}" onclick="pickMethod('${m.id}')">
+      <span class="emoji">${m.emoji}</span><span class="label">${m.label}</span><span class="sub">${m.sub}</span></button>`).join("");
+}
+function buildChecklist(id, items, key){
+  document.getElementById(id).innerHTML = items.map((t,i)=>`
+    <div class="check-item" data-key="${key}" data-i="${i}" onclick="toggleCheck(this)">
+      <span class="box"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></span>
+      <span class="ct">${t}</span></div>`).join("");
+}
+function toggleCheck(el){ el.classList.toggle("on"); }
+
+/* ============================================================
+   Inventory tracker
+   ============================================================ */
+function addInvRow(date="", oz="", loc=""){
+  state.inventory.push({date, oz, loc});
+  renderInv();
+}
+function renderInv(){
+  const wrap = document.getElementById("inv-rows");
+  wrap.innerHTML = state.inventory.map((r,i)=>`
+    <div class="inv-row">
+      <input type="text" placeholder="MM/DD" value="${r.date}" oninput="updInv(${i},'date',this.value)">
+      <input type="number" min="0" placeholder="oz" value="${r.oz}" oninput="updInv(${i},'oz',this.value)">
+      <input type="text" placeholder="Door / shelf" value="${r.loc}" oninput="updInv(${i},'loc',this.value)">
+      <button class="del" onclick="delInv(${i})" aria-label="remove">✕</button>
+    </div>`).join("");
+  document.getElementById("inv-total").textContent = invTotal();
+}
+function updInv(i,k,v){ state.inventory[i][k]=v; if(k==="oz") document.getElementById("inv-total").textContent=invTotal(); }
+function delInv(i){ state.inventory.splice(i,1); renderInv(); }
+function invTotal(){ return state.inventory.reduce((s,r)=>s+(parseFloat(r.oz)||0),0); }
+
+/* ============================================================
+   Estimator
+   ============================================================ */
+function pickMethod(id){
+  state.method = id;
+  document.querySelectorAll("#method-grid .method-card").forEach(c=>c.classList.toggle("selected", c.dataset.id===id));
+  document.getElementById("method-next").disabled = false;
+}
+function stepInput(key, label, unit, step, min, max){
+  return `<div class="field"><label>${label}</label>
+    <div class="stepper">
+      <button onclick="bump('${key}',${-step})">–</button>
+      <span class="val"><span id="v-${key}">${fmt(state[key])}</span> <small>${unit}</small></span>
+      <button onclick="bump('${key}',${step})">+</button>
+    </div></div>`;
+}
+function fmt(n){ return Number.isInteger(n)?n:n.toFixed(1); }
+function bump(key, delta){
+  let v = state[key]+delta;
+  const lims = { bags:[1,500,1], ozPerBag:[1,12,.5], bricks:[1,200,1], bagsPerBrick:[1,20,1], brickOz:[1,12,.5], dailyPump:[1,80,1], freezeDays:[1,365,1] };
+  if(lims[key]){ v=Math.max(lims[key][0],Math.min(lims[key][1],v)); }
+  state[key]=v;
+  const el=document.getElementById("v-"+key); if(el) el.textContent=fmt(v);
+}
+function renderQuestions(){
+  const eb=document.getElementById("q-eyebrow"), ti=document.getElementById("q-title"), ld=document.getElementById("q-lead"), f=document.getElementById("q-fields");
+  const m = METHODS.find(x=>x.id===state.method);
+  eb.textContent = m.emoji+" "+m.label;
+  let html="", title="Just a couple of details.", lead="We'll turn these into your estimated total.";
+  if(state.method==="bags"){
+    html = stepInput("bags","How many bags do you have?","bags",1) + stepInput("ozPerBag","Average ounces per bag","oz/bag",0.5);
+  } else if(state.method==="bricks"){
+    html = stepInput("bricks","How many milk bricks?","bricks",1) + stepInput("bagsPerBrick","Average bags per brick","bags/brick",1) + stepInput("brickOz","Average ounces per bag","oz/bag",0.5);
+    lead = "Milk bricks group your milk into easy-to-count units.";
+  } else if(state.method==="pump"){
+    html = stepInput("dailyPump","Average ounces pumped per day","oz/day",1) + stepInput("freezeDays","Days you've been freezing milk","days",1);
+  } else if(state.method==="freezer"){
+    title="About your freezer.";
+    lead="A rough estimate based on freezer type — fine-tune with how full it is.";
+    html = `<div class="field"><label>Which freezer best matches yours?</label><div class="seg" id="seg-freezer">`+
+      FREEZER_SIZES.map(s=>`<button data-v="${s.id}" class="${state.freezerSize===s.id?'on':''}" onclick="pickFreezer('${s.id}')">${s.label}</button>`).join("")+`</div></div>`+
+      `<div class="field"><label>About how full is it with milk?</label><div class="seg" id="seg-fill">`+
+      [["0.25","¼ full"],["0.5","½ full"],["0.75","¾ full"],["1","Packed"]].map(o=>`<button data-v="${o[0]}" class="${state.fillLevel==o[0]?'on':''}" onclick="pickFill(${o[0]})">${o[1]}</button>`).join("")+`</div></div>`+
+      `<div class="callout"><svg class="ci" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg><p>Freezer estimates are the roughest method — for a precise number, the bags or bricks options work best.</p></div>`;
+  }
+  ti.textContent=title; ld.textContent=lead; f.innerHTML=html;
+}
+function pickFreezer(id){ state.freezerSize=id; document.querySelectorAll("#seg-freezer button").forEach(b=>b.classList.toggle("on",b.dataset.v===id)); }
+function pickFill(v){ state.fillLevel=v; document.querySelectorAll("#seg-fill button").forEach(b=>b.classList.toggle("on",b.dataset.v==v)); }
+
+function estimateTotal(){
+  let t=0;
+  if(state.method==="bags") t = state.bags*state.ozPerBag;
+  else if(state.method==="bricks") t = state.bricks*state.bagsPerBrick*state.brickOz;
+  else if(state.method==="pump") t = state.dailyPump*state.freezeDays;
+  else if(state.method==="freezer"){ const f=FREEZER_SIZES.find(s=>s.id===state.freezerSize); t = f.cap*state.fillLevel; }
+  // if user logged inventory, blend isn't needed — estimator is its own path
+  return Math.round(t);
+}
+function reserveType(days){
+  if(days<3) return "Flex Reserve™";
+  if(days<7) return "Work Reserve™";
+  if(days<14) return "Freedom Reserve™";
+  return "Peace of Mind Reserve™";
+}
+
+/* ============================================================
+   Wrapped reveal
+   ============================================================ */
+function goReveal(){ next(); }
+function playReveal(){
+  const total = estimateTotal();
+  const work = Math.floor(total/RATE.work);
+  const travel = Math.floor(total/RATE.travel);
+  const emerg = Math.floor(total/RATE.emergency);
+  const flex = Math.floor(total/RATE.flexibility);
+  const days = Math.floor(total/RATE.travel); // conservative full-feeding days for reserve type
+
+  // reset
+  document.querySelectorAll(".w-metric").forEach(m=>m.classList.remove("in"));
+  document.getElementById("w-reserve").classList.remove("in");
+
+  animateNumber(document.getElementById("w-num"), total, 1200);
+  fireConfetti();
+
+  setTimeout(()=>setMetric("w-work",work,0),700);
+  setTimeout(()=>setMetric("w-travel",travel,1),950);
+  setTimeout(()=>setMetric("w-emerg",emerg,2),1200);
+  setTimeout(()=>setMetric("w-flex",flex,3),1450);
+  setTimeout(()=>{
+    document.getElementById("w-reserve-name").textContent = reserveType(days);
+    document.getElementById("w-reserve").classList.add("in");
+  },1750);
+}
+function setMetric(id,val,i){
+  animateNumber(document.getElementById(id), val, 600);
+  document.querySelector(`.w-metric[data-i="${i}"]`).classList.add("in");
+}
+function animateNumber(el,to,dur=850){
+  const start=performance.now();
+  function frame(t){ const p=Math.min(1,(t-start)/dur); const e=1-Math.pow(1-p,3); el.textContent=Math.round(to*e); if(p<1) requestAnimationFrame(frame); }
+  requestAnimationFrame(frame);
+}
+function fireConfetti(){
+  const colors=["#f37d77","#eac965","#b5ca99","#f9d6bd","#ffffff"];
+  const host=document.querySelector(".wrapped");
+  for(let i=0;i<26;i++){
+    const c=document.createElement("div"); c.className="confetti";
+    c.style.left=(8+Math.random()*84)+"%";
+    c.style.background=colors[i%colors.length];
+    host.appendChild(c);
+    const x=(Math.random()*2-1)*60, rot=Math.random()*540;
+    c.animate([
+      {transform:`translate(0,0) rotate(0)`,opacity:1},
+      {transform:`translate(${x}px,${260+Math.random()*120}px) rotate(${rot}deg)`,opacity:0}
+    ],{duration:1400+Math.random()*700,easing:"cubic-bezier(.2,.6,.4,1)",delay:Math.random()*250});
+    setTimeout(()=>c.remove(),2600);
+  }
+}
+
+/* ============================================================
+   Save / email stubs (wire to Shopify + Klaviyo later)
+   ============================================================ */
+function toast(msg){ const t=document.getElementById("toast"); t.textContent=msg; t.classList.add("show"); clearTimeout(t._t); t._t=setTimeout(()=>t.classList.remove("show"),2600); }
+function estimatePayload(){ const total=estimateTotal(); return { method:state.method, totalOz:total, reserveType:reserveType(Math.floor(total/RATE.travel)), inventoryOz:invTotal(), savedAt:new Date().toISOString() }; }
+function saveEstimate(){ try{ localStorage.setItem("mbm_stash_estimate", JSON.stringify(estimatePayload())); }catch(e){} toast("✓ Estimate saved to this device"); }
+function emailResults(){ const v=document.getElementById("email-in").value.trim(); if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v)){toast("Please enter a valid email");return;} toast("✓ On its way to "+v); }
+function saveChecklist(){ const done=[...document.querySelectorAll("#protect-list .check-item.on .ct")].map(e=>e.textContent); try{localStorage.setItem("mbm_protect_checklist",JSON.stringify(done));}catch(e){} toast("✓ Checklist saved"); }
+function emailChecklist(){ const v=document.getElementById("email-in2").value.trim(); if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v)){toast("Please enter a valid email");return;} toast("✓ Checklist on its way to "+v); }
+
+/* ============================================================
+   Navigation
+   ============================================================ */
+function showStep(n){
+  current=Math.max(1,Math.min(TOTAL_STEPS,n));
+  document.querySelectorAll(".screen").forEach(s=>s.classList.toggle("active",Number(s.dataset.step)===current));
+  const active=document.querySelector(`.screen[data-step="${current}"]`);
+  document.getElementById("step-label").textContent=active.dataset.label;
+  document.getElementById("step-count").textContent=`Step ${current} of ${TOTAL_STEPS}`;
+  document.getElementById("bar").style.width=(current/TOTAL_STEPS*100)+"%";
+  window.scrollTo({top:0,behavior:"smooth"});
+  if(current===7) renderQuestions();
+  if(current===8) playReveal();
+}
+function next(){ showStep(current+1); }
+function prev(){ showStep(current-1); }
+function restart(){
+  state.method=null; state.inventory=[];
+  document.getElementById("method-next").disabled=true;
+  document.querySelectorAll(".method-card,.check-item").forEach(c=>c.classList.remove("selected","on"));
+  renderInv(); showStep(1);
+}
+
+/* init */
+buildWaste(); buildFlow(); buildMethods();
+buildChecklist("rotation-list", ROTATION, "rotation");
+buildChecklist("protect-list", PROTECT, "protect");
+addInvRow("", "", ""); addInvRow("", "", "");
+showStep(1);
+</script>
+</body>
+</html>

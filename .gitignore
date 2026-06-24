@@ -1,0 +1,19 @@
+# ── Internal source documents — never publish ──
+*.docx
+*.pdf
+
+# ── Loose source fonts at project root ──
+# (the cleaned web fonts that the site actually uses live in assets/fonts/)
+/*.ttf
+/*.otf
+/*.woff
+/*.woff2
+
+# ── Local staging / build output ──
+/site/
+
+# Local editor / tooling config
+.claude/
+
+# OS noise
+.DS_Store
