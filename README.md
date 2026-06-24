@@ -15,6 +15,10 @@ node serve.js   # serves the hub at http://localhost:4178
 ```
 
 ## Deployment
-Pushing to `main` triggers `.github/workflows/deploy.yml`, which uploads the static
-files to a public Supabase Storage bucket named `toolkit`. See the workflow file for
-the required repo secret/variable and the one-time public-bucket setup.
+Hosted on **GitHub Pages** (deploy from the `main` branch, root folder). Every push to
+`main` republishes the site. Pages renders the HTML directly and resolves directory
+`index.html`, so all module links work.
+
+> Note: Supabase Storage was evaluated but cannot host this — its public endpoint serves
+> `.html` as `text/plain`, so pages show raw source instead of rendering. Supabase is a
+> good fit later for the **backend** (customer auth + saving plans/estimates).

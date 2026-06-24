@@ -14,6 +14,7 @@
 
 # Local editor / tooling config
 .claude/
+supabase/
 
 # OS noise
 .DS_Store
